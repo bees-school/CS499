@@ -8,13 +8,13 @@ The public adoption pages dynamically load individual animal cards. Search-index
 
 ## Collections
 
-- `animals`: one current profile per animal (currently empty; awaiting individual public records).
+- `animals`: one current profile per animal.
 - `medical_records`: one documented medical event per animal (currently empty; no individual clinical records were found in the public sources used).
 - `adoption_history`: intake/status/adoption/outcome events tied to an individual animal (currently empty; no individual event-level records were found).
 - `shelter_statistics`: 25 annual aggregate records, 2001-2025.
 - `monthly_impact_reports`: six cumulative year-to-date report snapshots from 2025 (February, March, April, May, June, August). These are YTD totals, not month-only totals.
 - `public_snapshots`: approximate dated public page snapshots for dog, cat, other-animal and lost/found listing counts.
-- `adoption_listings`: the names visible in indexed public adoption-page excerpts (12 dogs, 12 cats, 9 other animals); these are partial name lists, not the complete page inventory.
+- `adoption_listings`: the names visible in indexed public adoption-page excerpts (20 dogs, 60 cats).
 - `lost_found_listings`: the 12 animal IDs visible in the official lost/found cats page excerpt; the page reported 27 cats total.
 
 ## Setup
