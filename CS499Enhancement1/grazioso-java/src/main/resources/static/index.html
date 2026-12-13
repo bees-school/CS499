@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Young Williams Animal Center | Dashboard</title>
+<style>
+:root{--navy:#173b57;--teal:#176b87;--bg:#f4f6f8;--ink:#202833;--muted:#637381;--line:#e1e6ea}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink)}header{background:var(--navy);color:white;padding:22px 5%}header h1{margin:0 0 7px;font-size:26px}header p{margin:0;opacity:.88}main{padding:24px 5%;max-width:1600px;margin:auto}.panel,.filters,.metric{background:white;border-radius:9px;padding:18px;margin-bottom:20px;box-shadow:0 2px 8px #00000012}.metrics{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:16px}.metric span{display:block;color:var(--muted);font-size:13px}.metric strong{display:block;font-size:27px;margin-top:8px;color:var(--navy)}.filters{display:flex;gap:16px;flex-wrap:wrap;align-items:end}label{display:block;font-weight:bold;margin-bottom:6px}select,input{padding:9px;min-width:190px;border:1px solid #bbc5ce;border-radius:5px;background:white}button{padding:10px 16px;border:0;border-radius:5px;background:var(--teal);color:white;cursor:pointer}button:hover{background:#104b61}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button{background:#dce7ed;color:var(--navy)}.tabs button.active{background:var(--teal);color:white}.table-wrap{overflow:auto;max-height:480px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left;white-space:nowrap}th{background:#eaf0f4;position:sticky;top:0}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:#d2f3ff}.columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}.muted{color:var(--muted);font-size:13px}.error{color:#a32020}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.hidden{display:none}.notice{background:#fff8e5;border-left:4px solid #d7a52a;padding:12px;margin:0 0 18px;font-size:13px}@media(max-width:900px){.metrics{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:520px){.metrics{grid-template-columns:1fr 1fr}select,input{width:100%}}
+</style>
+</head>
+<body>
+<header><h1>Young Williams Animal Center</h1><p>Animal Shelter Management Dashboard</p></header>
+<main>
+<p class="notice">This dashboard displays information stored in your MongoDB database. Public listing and aggregate records may be incomplete or time-sensitive; confirm current availability with the shelter before making decisions. Medical and history records should be accessed only by authorized users.</p>
+<section class="metrics">
+ <div class="metric"><span>Animal Profiles</span><strong id="animalCount">—</strong></div>
+ <div class="metric"><span>Marked Available</span><strong id="availableCount">—</strong></div>
+ <div class="metric"><span>Medical Records</span><strong id="medicalCount">—</strong></div>
+ <div class="metric"><span>Lifecycle Events</span><strong id="historyCount">—</strong></div>
+</section>
+<section class="filters">
+ <div><label for="species">Species</label><select id="species"><option value="">All species</option></select></div>
+ <div><label for="breed">Breed</label><select id="breed"><option value="">All breeds</option></select></div>
+ <div><label for="adoptionStatus">Adoption Status</label><select id="adoptionStatus"><option value="">All statuses</option></select></div>
+ <div><label for="search">Search animals</label><input id="search" placeholder="Name, ID, breed, etc."></div>
+ <button id="reset">Reset filters</button>
+</section>
+<div id="status" class="muted" aria-live="polite">Connecting to MongoDB…</div>
+<section class="panel"><div class="section-title"><h2>Animal Profiles</h2><span id="selectedLabel" class="muted">Select a row to view related records</span></div><div class="table-wrap"><table id="animalTable"><thead></thead><tbody></tbody></table></div></section>
+<section class="columns">
+ <div class="panel"><h2>Medical Records</h2><div class="table-wrap"><table id="medicalTable"><thead></thead><tbody></tbody></table></div></div>
+ <div class="panel"><h2>Adoption & Intake History</h2><div class="table-wrap"><table id="historyTable"><thead></thead><tbody></tbody></table></div></div>
+</section>
+<section class="panel">
+ <h2>Additional Public Shelter Data</h2>
+ <div class="tabs" id="publicTabs">
+  <button class="active" data-collection="shelter_statistics">Annual Statistics</button>
+  <button data-collection="monthly_impact_reports">Impact Reports</button>
+  <button data-collection="public_snapshots">Public Snapshots</button>
+  <button data-collection="adoption_listings">Adoption Listings</button>
+  <button data-collection="lost_found_listings">Lost & Found</button>
+ </div>
+ <div id="publicStatus" class="muted">Choose a data category to load records.</div>
+ <div class="table-wrap"><table id="publicTable"><thead></thead><tbody></tbody></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let animals=[],selectedAnimalId=null,publicCollection='shelter_statistics';
+const field=(a,...keys)=>{for(const k of keys)if(a[k]!==undefined&&a[k]!==null&&a[k]!=='')return a[k];return ''};
+function safe(v){if(v===null||v===undefined)return '';if(typeof v==='object')return JSON.stringify(v);return String(v)}
+function makeOptions(el,values,placeholder){el.innerHTML='';const first=document.createElement('option');first.value='';first.textContent=placeholder;el.appendChild(first);values.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)})}
+async function getJson(url){const r=await fetch(url);if(!r.ok)throw Error(`${r.status} ${r.statusText}`);return r.json()}
+async function loadSummary(){const s=await getJson('/api/dashboard/summary');$('animalCount').textContent=s.animalCount??0;$('availableCount').textContent=s.availableCount??0;$('medicalCount').textContent=s.medicalRecordCount??0;$('historyCount').textContent=s.historyEventCount??0}
+async function loadOptions(){const o=await getJson('/api/animals/options');makeOptions($('species'),o.species||[],'All species');makeOptions($('breed'),o.breeds||[],'All breeds');makeOptions($('adoptionStatus'),o.adoptionStatuses||[],'All statuses')}
+async function loadAnimals(){ $('status').textContent='Loading animal profiles…';try{const p=new URLSearchParams();if($('species').value)p.set('species',$('species').value);if($('breed').value)p.set('breed',$('breed').value);if($('adoptionStatus').value)p.set('adoptionStatus',$('adoptionStatus').value);if($('search').value.trim())p.set('search',$('search').value.trim());animals=await getJson('/api/animals?'+p.toString());renderTable('animalTable',animals,a=>[field(a,'animal_id','animalId'),field(a,'name'),field(a,'species','animal_type'),field(a,'breed'),field(a,'age_years','age_text','age'),field(a,'sex'),field(a,'adoption_status','adoptionStatus'),field(a,'medical_status')],['Animal ID','Name','Species','Breed','Age','Sex','Adoption Status','Medical Status'],(a)=>selectAnimal(a));$('status').textContent=`${animals.length} animal profile(s) found.`;if(animals.length){let chosen=animals.find(a=>String(field(a,'animal_id','animalId'))===String(selectedAnimalId))||animals[0];selectAnimal(chosen)}else{selectedAnimalId=null;renderTable('medicalTable',[],()=>[],[]);renderTable('historyTable',[],()=>[],[]);$('selectedLabel').textContent='No matching animal selected'}}catch(e){$('status').textContent='Unable to load animals: '+e.message;$('status').className='error'}}
+function renderTable(id,rows,rowValues,headers,onRow){const table=$(id),head=table.querySelector('thead'),body=table.querySelector('tbody');head.innerHTML='';body.innerHTML='';if(!headers.length&&rows.length)headers=Object.keys(rows[0]).filter(k=>k!=='_id');if(!headers.length){body.innerHTML='<tr><td class="muted">No records found.</td></tr>';return}const hr=document.createElement('tr');headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.appendChild(th)});head.appendChild(hr);rows.forEach((r,i)=>{const tr=document.createElement('tr');(rowValues?rowValues(r):headers.map(k=>r[k])).forEach(v=>{const td=document.createElement('td');td.textContent=safe(v);tr.appendChild(td)});if(onRow){tr.addEventListener('click',()=>{body.querySelectorAll('tr').forEach(x=>x.classList.remove('selected'));tr.classList.add('selected');onRow(r)})}body.appendChild(tr)})}
+async function selectAnimal(a){selectedAnimalId=field(a,'animal_id','animalId');$('selectedLabel').textContent=`Selected: ${field(a,'name')||'Unnamed'} (${selectedAnimalId||'No animal ID'})`;if(!selectedAnimalId){$('selectedLabel').textContent+=' — related records require animal_id';return}try{const [medical,history]=await Promise.all([getJson('/api/medical-records?animalId='+encodeURIComponent(selectedAnimalId)),getJson('/api/adoption-history?animalId='+encodeURIComponent(selectedAnimalId))]);renderTable('medicalTable',medical,null,null);renderTable('historyTable',history,null,null)}catch(e){$('selectedLabel').textContent='Related records could not be loaded: '+e.message}}
+async function loadPublic(collection){publicCollection=collection;$('publicStatus').textContent='Loading '+collection.replaceAll('_',' ')+'…';try{const records=await getJson('/api/public-records/'+collection);renderTable('publicTable',records,null,null);$('publicStatus').textContent=`${records.length} record(s) in ${collection}.`}catch(e){$('publicStatus').textContent='Unable to load public records: '+e.message;$('publicStatus').className='error'}}
+['species','breed','adoptionStatus'].forEach(id=>$(id).addEventListener('change',loadAnimals));$('search').addEventListener('input',()=>{clearTimeout(window.searchDelay);window.searchDelay=setTimeout(loadAnimals,250)});$('reset').addEventListener('click',()=>{$('species').value='';$('breed').value='';$('adoptionStatus').value='';$('search').value='';loadAnimals()});$('publicTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-collection]');if(!b)return;document.querySelectorAll('#publicTabs button').forEach(x=>x.classList.toggle('active',x===b));loadPublic(b.dataset.collection)});
+(async()=>{try{await Promise.all([loadSummary(),loadOptions()]);await loadAnimals();await loadPublic(publicCollection)}catch(e){$('status').textContent='Dashboard startup failed: '+e.message;$('status').className='error'}})();
+</script>
+</body></html>

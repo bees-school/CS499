@@ -1,0 +1,13 @@
+const shelterDb = db.getSiblingDB("young_williams_shelter");
+shelterDb.animals.createIndex({ animal_id: 1 }, { unique: true, name: "uq_animal_id" });
+shelterDb.animals.createIndex({ adoption_status: 1, species: 1 }, { name: "status_species" });
+shelterDb.animals.createIndex({ species: 1, breed: 1 }, { name: "species_breed" });
+shelterDb.medical_records.createIndex({ animal_id: 1, record_date: -1 }, { name: "medical_by_animal_date" });
+shelterDb.adoption_history.createIndex({ animal_id: 1, event_date: -1 }, { name: "history_by_animal_date" });
+shelterDb.adoption_history.createIndex({ event_type: 1, event_date: -1 }, { name: "history_by_event_date" });
+shelterDb.shelter_statistics.createIndex({ year: 1 }, { unique: true, name: "uq_annual_statistics_year" });
+shelterDb.monthly_impact_reports.createIndex({ period: 1 }, { unique: true, name: "uq_monthly_report_period" });
+shelterDb.public_snapshots.createIndex({ snapshot_date: -1 }, { name: "snapshot_date_desc" });
+shelterDb.adoption_listings.createIndex({ species: 1, name: 1 }, { name: "adoption_listing_species_name" });
+shelterDb.lost_found_listings.createIndex({ animal_id: 1 }, { unique: true, name: "uq_lost_found_animal_id" });
+print("Indexes created or already present.");

@@ -1,0 +1,12 @@
+const shelterDb = db.getSiblingDB("young_williams_shelter");
+print("Annual shelter statistics (latest first):");
+shelterDb.shelter_statistics.find({}, { _id: 0, year: 1, intake_total: 1, adoptions: 1, save_rate_percent: 1 }).sort({ year: -1 }).forEach(printjson);
+print("Top five adoption years:");
+shelterDb.shelter_statistics.find({}, { _id: 0, year: 1, adoptions: 1 }).sort({ adoptions: -1 }).limit(5).forEach(printjson);
+print("Adoption listing names by species:");
+shelterDb.adoption_listings.find({}, { _id: 0, name: 1, species: 1, source_url: 1 }).sort({ species: 1, name: 1 }).forEach(printjson);
+print("Lost/found cat IDs:");
+shelterDb.lost_found_listings.find({}, { _id: 0, animal_id: 1, species: 1 }).forEach(printjson);
+print("Latest public snapshots:");
+shelterDb.public_snapshots.find({}, { _id: 0 }).sort({ snapshot_date: -1 }).forEach(printjson);
+print("Available individual animal profiles:", shelterDb.animals.countDocuments({ adoption_status: "Available" }));

@@ -1,0 +1,48 @@
+[
+  {
+    "snapshot_id": "YW-SNAPSHOT-DOGS-2026-12-05",
+    "snapshot_date": "2026-12-05",
+    "snapshot_type": "adoption_page_population",
+    "species": "Dog",
+    "in_house_population": 144,
+    "maximum_capacity": 94,
+    "adoptable_listing_count": 109,
+    "source_name": "Young-Williams Animal Center - Dogs adoption page",
+    "source_url": "https://www.young-williams.org/adopt/dogs/",
+    "source_note": "Search index reported page crawled 6 days before 2026-12-11. Population and listing counts are page-level aggregates, not individual animal records. Date is approximate based on crawl age.",
+    "last_verified": null
+  },
+  {
+    "snapshot_id": "YW-SNAPSHOT-CATS-2026-12-04",
+    "snapshot_date": "2026-12-04",
+    "snapshot_type": "adoption_page_listing_count",
+    "species": "Cat",
+    "adoptable_listing_count": 50,
+    "source_name": "Young-Williams Animal Center - Cats adoption page",
+    "source_url": "https://www.young-williams.org/adopt/cats/",
+    "source_note": "Search index reported page crawled last week as of 2026-12-11. Date is approximate; page-level total only.",
+    "last_verified": null
+  },
+  {
+    "snapshot_id": "YW-SNAPSHOT-OTHER-2026-11-27",
+    "snapshot_date": "2026-11-27",
+    "snapshot_type": "adoption_page_listing_count",
+    "species": "Other",
+    "adoptable_listing_count": 9,
+    "source_name": "Young-Williams Animal Center - Other adoption page",
+    "source_url": "https://www.young-williams.org/adopt/other/",
+    "source_note": "Search index reported page crawled 2 weeks before 2026-12-11. Date is approximate; page-level total only.",
+    "last_verified": null
+  },
+  {
+    "snapshot_id": "YW-SNAPSHOT-LOST-CATS-2026-12-04",
+    "snapshot_date": "2026-12-04",
+    "snapshot_type": "lost_found_page_listing_count",
+    "species": "Cat",
+    "listing_count": 27,
+    "source_name": "Young-Williams Animal Center - Lost & Found Cats",
+    "source_url": "https://www.young-williams.org/lost-found/current-strays/cats/",
+    "source_note": "Search index reported 27 pets found and was crawled last week as of 2026-12-11. Date is approximate; page-level total only.",
+    "last_verified": null
+  }
+]
